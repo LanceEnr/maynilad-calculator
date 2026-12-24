@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./index.css";
 import MayniladBill from "./MayniladBill";
-import TenantDue, { DEFAULT_TENANT, waterMeterTotal } from "./TenantDue";
+import TenantDue, { DEFAULT_TENANT, normalizeTenant, waterMeterTotal } from "./TenantDue";
 import WaterSplit, { DEFAULT_SPLIT } from "./WaterSplit";
 import { DEFAULT_SETTINGS, normalizeSettings } from "./maynilad";
 import { num, stringFields, useStoredState } from "./shared";
@@ -10,7 +10,7 @@ import { num, stringFields, useStoredState } from "./shared";
 type Tab = "tenant" | "split" | "maynilad";
 
 const TABS: { key: Tab; label: string; title: string; subtitle: string }[] = [
-  { key: "tenant", label: "Tenant Due", title: "Monthly tenant due", subtitle: "Electricity, water and internet for the tenant." },
+  { key: "tenant", label: "Tenant Due", title: "Monthly tenant due", subtitle: "Electricity, water and internet for each room." },
   { key: "split", label: "Water Split", title: "Water bill split", subtitle: "Share the Maynilad bill per head between floors." },
   { key: "maynilad", label: "Maynilad Bill", title: "Maynilad bill", subtitle: "Estimate a bill without visiting Maynilad's site." },
 ];
@@ -20,7 +20,7 @@ const App: React.FC = () => {
     TABS.some((t) => t.key === raw) ? (raw as Tab) : "tenant",
   );
   const [settings, setSettings] = useStoredState("maynilad-bill-settings", DEFAULT_SETTINGS, normalizeSettings);
-  const [tenant, setTenant] = useStoredState("rental.tenant", DEFAULT_TENANT, stringFields(DEFAULT_TENANT));
+  const [tenant, setTenant] = useStoredState("rental.tenant", DEFAULT_TENANT, normalizeTenant);
   const [split, setSplit] = useStoredState("rental.split", DEFAULT_SPLIT, stringFields(DEFAULT_SPLIT));
   // Consumption follows the Tenant Due water meter unless typed over.
   const [consumptionOverride, setConsumptionOverride] = useState<string | null>(null);

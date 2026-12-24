@@ -118,3 +118,6 @@ body {
 .summary-row.highlight { font-weight: 600; margin: 0.25rem 0; }
 .summary-row.highlight .summary-detail { color: #7a6420; font-weight: 400; }
 .summary-total.highlight { margin-top: 0.75rem; padding-top: 0.6rem; padding-bottom: 0.6rem; }
+
+.room-title { font-size: 1rem; font-weight: 600; margin: 0 0 0.5rem; }
+.room-title + .summary { margin-top: 0; }
