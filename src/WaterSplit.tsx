@@ -8,6 +8,7 @@ export interface SplitInputs extends Record<string, string> {
   firstFloor: string;
   secondFloor: string;
   thirdFloor: string; // optional; blank means no 3rd floor
+  highlighted: string; // highlighted floors, e.g. "2" or "1,3"
 }
 
 export const DEFAULT_SPLIT: SplitInputs = {
@@ -17,6 +18,7 @@ export const DEFAULT_SPLIT: SplitInputs = {
   firstFloor: "3",
   secondFloor: "5",
   thirdFloor: "",
+  highlighted: "2",
 };
 
 interface Props {
@@ -30,6 +32,18 @@ interface Props {
 const WaterSplit: React.FC<Props> = ({ inputs, setInputs, tenantWater, onOpenTenant }) => {
   const set = (key: keyof SplitInputs) => (value: string) =>
     setInputs({ ...inputs, [key]: value });
+
+  const highlighted = inputs.highlighted.split(",").filter(Boolean);
+  const highlightProps = (floor: string) => ({
+    highlight: highlighted.includes(floor),
+    onToggleHighlight: () =>
+      set("highlighted")(
+        (highlighted.includes(floor)
+          ? highlighted.filter((f) => f !== floor)
+          : [...highlighted, floor]
+        ).join(","),
+      ),
+  });
 
   const charges = num(inputs.currentCharges);
   const fromTenant = inputs.rentSubmeterMode !== "manual";
@@ -148,10 +162,10 @@ const WaterSplit: React.FC<Props> = ({ inputs, setInputs, tenantWater, onOpenTen
       {perHead !== null && net !== null && first !== null && second !== null ? (
         <Summary
           items={[
-            { label: "1st floor share", detail: `${qty(first)} × ${peso(perHead)}`, amount: perHead * first },
-            { label: "2nd floor share", detail: `${qty(second)} × ${peso(perHead)}`, amount: perHead * second, highlight: true },
+            { label: "1st floor share", detail: `${qty(first)} × ${peso(perHead)}`, amount: perHead * first, ...highlightProps("1") },
+            { label: "2nd floor share", detail: `${qty(second)} × ${peso(perHead)}`, amount: perHead * second, ...highlightProps("2") },
             ...(third
-              ? [{ label: "3rd floor share", detail: `${qty(third)} × ${peso(perHead)}`, amount: perHead * third }]
+              ? [{ label: "3rd floor share", detail: `${qty(third)} × ${peso(perHead)}`, amount: perHead * third, ...highlightProps("3") }]
               : []),
           ]}
           totalLabel="Per head"
@@ -161,6 +175,7 @@ const WaterSplit: React.FC<Props> = ({ inputs, setInputs, tenantWater, onOpenTen
             ({peso(charges ?? 0)} − {peso(submeter ?? 0)}) ÷ {qty(people ?? 0)} people ={" "}
             {qty(perHead, 4)}
           </div>
+          <div className="summary-note">Tap a floor to highlight it.</div>
         </Summary>
       ) : (
         <EmptyState>{message}</EmptyState>

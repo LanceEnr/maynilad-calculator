@@ -174,6 +174,8 @@ export interface LineItem {
   amount: number;
   /** Shows this line as the key number of the result. */
   highlight?: boolean;
+  /** Makes the line tappable to turn its highlight on or off. */
+  onToggleHighlight?: () => void;
 }
 
 /** The result panel: line items and a highlighted total. */
@@ -187,15 +189,34 @@ export const Summary: React.FC<{
 }> = ({ items, totalLabel, total, highlightTotal, children }) => (
   <section className="summary" aria-live="polite">
     <ul className="list-unstyled mb-0">
-      {items.map((item) => (
-        <li key={item.label} className={`summary-row ${item.highlight ? "highlight" : ""}`}>
-          <div>
-            <div>{item.label}</div>
-            {item.detail && <div className="summary-detail">{item.detail}</div>}
-          </div>
-          <div className="text-nowrap">{peso(item.amount)}</div>
-        </li>
-      ))}
+      {items.map((item) => {
+        const className = `summary-row ${item.highlight ? "highlight" : ""}`;
+        const content = (
+          <>
+            <div>
+              <div>{item.label}</div>
+              {item.detail && <div className="summary-detail">{item.detail}</div>}
+            </div>
+            <div className="text-nowrap">{peso(item.amount)}</div>
+          </>
+        );
+        return (
+          <li key={item.label} className={item.onToggleHighlight ? undefined : className}>
+            {item.onToggleHighlight ? (
+              <button
+                type="button"
+                className={`${className} summary-toggle`}
+                aria-pressed={!!item.highlight}
+                onClick={item.onToggleHighlight}
+              >
+                {content}
+              </button>
+            ) : (
+              content
+            )}
+          </li>
+        );
+      })}
     </ul>
     <div className={`summary-total ${highlightTotal ? "highlight" : ""}`}>
       <span>{totalLabel}</span>

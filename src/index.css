@@ -121,3 +121,15 @@ body {
 
 .room-title { font-size: 1rem; font-weight: 600; margin: 0 0 0.5rem; }
 .room-title + .summary { margin-top: 0; }
+
+/* A line that can be tapped to highlight it */
+.summary-toggle {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px dashed var(--line);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.summary-toggle:not(.highlight):hover { background: #f1f3f6; }
+.summary-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
