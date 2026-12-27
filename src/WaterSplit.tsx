@@ -129,35 +129,26 @@ const WaterSplit: React.FC<Props> = ({ inputs, setInputs, tenantWater, onOpenTen
           )}
         </div>
       </div>
-      <div className="row g-2">
-        <div className="col-6">
-          <Field
-            label="1st floor"
-            value={inputs.firstFloor}
-            onChange={set("firstFloor")}
-            suffix="people"
-            inputMode="numeric"
-          />
+      <fieldset className="mb-3">
+        <legend className="form-label mb-2">People per floor</legend>
+        <div className="row g-2 floor-fields">
+          <div className="col-4">
+            <Field label="1st floor" value={inputs.firstFloor} onChange={set("firstFloor")} inputMode="numeric" />
+          </div>
+          <div className="col-4">
+            <Field label="2nd floor" value={inputs.secondFloor} onChange={set("secondFloor")} inputMode="numeric" />
+          </div>
+          <div className="col-4">
+            <Field
+              label="3rd floor"
+              value={inputs.thirdFloor}
+              onChange={set("thirdFloor")}
+              inputMode="numeric"
+              error={thirdError}
+            />
+          </div>
         </div>
-        <div className="col-6">
-          <Field
-            label="2nd floor"
-            value={inputs.secondFloor}
-            onChange={set("secondFloor")}
-            suffix="people"
-            inputMode="numeric"
-          />
-        </div>
-      </div>
-      <Field
-        label="3rd floor (optional)"
-        value={inputs.thirdFloor}
-        onChange={set("thirdFloor")}
-        suffix="people"
-        inputMode="numeric"
-        hint="Leave blank if there's no one on the 3rd floor."
-        error={thirdError}
-      />
+      </fieldset>
 
       {perHead !== null && net !== null && first !== null && second !== null ? (
         <Summary
