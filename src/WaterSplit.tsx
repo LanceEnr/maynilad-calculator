@@ -7,6 +7,7 @@ export interface SplitInputs extends Record<string, string> {
   rentSubmeterMode: string; // "tenant" | "manual"
   firstFloor: string;
   secondFloor: string;
+  thirdFloor: string; // optional; blank means no 3rd floor
 }
 
 export const DEFAULT_SPLIT: SplitInputs = {
@@ -15,6 +16,7 @@ export const DEFAULT_SPLIT: SplitInputs = {
   rentSubmeterMode: "tenant",
   firstFloor: "3",
   secondFloor: "5",
+  thirdFloor: "",
 };
 
 interface Props {
@@ -34,13 +36,17 @@ const WaterSplit: React.FC<Props> = ({ inputs, setInputs, tenantWater, onOpenTen
   const submeter = fromTenant ? tenantWater : num(inputs.rentSubmeter) ?? 0;
   const first = num(inputs.firstFloor);
   const second = num(inputs.secondFloor);
+  const thirdBlank = inputs.thirdFloor.trim() === "";
+  const third = thirdBlank ? 0 : num(inputs.thirdFloor);
+  const thirdError = third === null || third < 0 ? "Enter a number, or leave blank." : null;
   const net = charges !== null && submeter !== null ? charges - submeter : null;
-  const people = first !== null && second !== null ? first + second : null;
+  const people = first !== null && second !== null && third !== null ? first + second + third : null;
 
   let message: string | null = null;
   if (charges === null) message = "Enter the current charges from the Maynilad bill.";
   else if (submeter === null) message = "Finish Tenant Due first so the rent submeter can be filled in.";
   else if (net !== null && net < 0) message = "The rent submeter is more than the current charges.";
+  else if (thirdError) message = "Check the 3rd floor, or leave it blank.";
   else if (people === null || people <= 0) message = "Enter how many people are on each floor.";
 
   const perHead = !message && net !== null && people ? net / people : null;
@@ -129,12 +135,24 @@ const WaterSplit: React.FC<Props> = ({ inputs, setInputs, tenantWater, onOpenTen
           />
         </div>
       </div>
+      <Field
+        label="3rd floor (optional)"
+        value={inputs.thirdFloor}
+        onChange={set("thirdFloor")}
+        suffix="people"
+        inputMode="numeric"
+        hint="Leave blank if there's no one on the 3rd floor."
+        error={thirdError}
+      />
 
       {perHead !== null && net !== null && first !== null && second !== null ? (
         <Summary
           items={[
             { label: "1st floor share", detail: `${qty(first)} × ${peso(perHead)}`, amount: perHead * first },
             { label: "2nd floor share", detail: `${qty(second)} × ${peso(perHead)}`, amount: perHead * second, highlight: true },
+            ...(third
+              ? [{ label: "3rd floor share", detail: `${qty(third)} × ${peso(perHead)}`, amount: perHead * third }]
+              : []),
           ]}
           totalLabel="Per head"
           total={perHead}
